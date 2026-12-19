@@ -1,0 +1,16 @@
+Registos de observações de aves no Estuário do Tejo, com contagens de indivíduos de diferentes espécies e informação sobre as condições temporais e ambientais, recolhidos em sessões realizadas durante a maré alta e a maré baixa.
+Como é que o estado da maré influencia o número de Aves observadas no Estuário do Tejo?
+Gonçalo Cardoso, nº64278;Rafael Lopes, nº63419;Pedro Pinto, nº63502
+Passadiço Ribeirinho do Estuário do Tejo – Vila Franca de Xira
+Dias 21/10/2026, 23/10/2026, 28/10/2026, 30/10/2026 e 03/11/2026 e 04/11/2026.
+Variáveis recolhidas: dia, temperatura (°C), hora, incidência solar (°), estado da maré, tempo de observação, distância desde o ponto de partida (m),espécies observadas, densidade de aves
+Dia: Dia em que foi realizada a observação.
+Temperatura (°C): Temperatura registada durante a observação, em graus Celsius.
+Hora: Hora a que foi realizada a observação.
+Incidência solar (°): Ângulo do Sol registado durante a observação, em graus.
+Tempo de observação: Duração de cada período de observação; os registos estão identificados como períodos de 5 minutos.
+Distância desde o ponto de partida (m): Distância, em metros, desde o ponto de partida até ao local da observação.
+Espécies observadas: Identificação das espécies de aves observadas
+Densidade de aves: Contagens de cada espécie de ave
+120 registos individuais, correspondentes a períodos de observação de 5 minutos.
+Comentarios:Em algumas observações, não foi possível identificar a espécie específica de certas aves, tendo sido possível identificá-las apenas por uma designação mais geral
