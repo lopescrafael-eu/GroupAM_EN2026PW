@@ -1,0 +1,244 @@
+---
+title: 'Influência dos Períodos de Maré na Densidade de Aves no Estuário do Tejo'
+subtitle: "Os ciclos de marés poderão influenciar a densidade das aves observadas no estuário do Tejo?"
+author: "Group AM: Gonçalo Cardoso, nº64278; Rafael Lopes, nº63419; Pedro Pinto, nº63502"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+toc: true
+number-sections: true
+colorlinks: true
+format:
+  html:
+    code-fold: true
+    html-math-method: katex
+    self-contained: true
+  pdf: 
+    geometry: 
+      - top=30mm
+      - left=20mm
+  docx: default
+editor: visual
+csl: mee.csl
+bibliography: ENrefs.bib
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Introduction
+
+Os estuários são ecossistemas essenciais para a alimentação, o repouso e a reprodução de inúmeras aves aquáticas. Em Portugal, o estuário do Tejo destaca-se como uma das zonas húmidas mais importantes e que apresenta uma grande biodiversidade de aves limícolas [@Catry2011]. Como as condições ambientais nestes habitats mudam rapidamente, a densidade e a distribuição das aves podem mudar ao longo do tempo, tornando importante compreender que fatores são responsáveis por estas mudanças.
+
+A densidade observada resulta da interação entre fatores ambientais e a composição da comunidade. O ciclo das marés assume um papel central nesta dinâmica: na maré baixa, os lodaçais ficam expostos, facilitando o acesso ao alimento e favorecendo espécies limícolas; em contrapartida, na maré alta, as áreas de alimentação ficam submersas, podendo levar as aves a deslocarem-se para outros locais ou zonas de repouso. A incidência solar pode igualmente influenciar a atividade e a detetabilidade das aves [@Granadeiro2006], enquanto a presença de espécies muito abundantes tende a dominar os registos totais e a ofuscar os registos de espécies menos frequentes. 
+
+Tendo em conta esta variação do habitat, o presente trabalho procura responder à seguinte pergunta ecológica: Os ciclos de marés poderão influenciar a densidade das aves observadas no estuário do Tejo? Para tal, foram realizados registos de campo recolhidos ao longo de várias sessões de observação, com o objetivo de perceber se a densidade de aves variava consoante o estado da maré, a incidência solar e identificar que espécies mais contribuem para a densidade total observada no estuário.  Previmos que iriamos encontrar variações na densidade entre diferentes estados de maré, uma possível influência da incidência solar e um maior peso das espécies mais comuns para a densidade total observada
+
+## The question (1/20)
+
+Os ciclos de marés poderão influenciar a densidade das aves observadas no estuário do Tejo?
+
+## The data (1/20)
+
+-   the data .xlsx:  EN_2026_GroupAM.xlsx
+-   the metadata .txt:  GroupAM_EN2026PW.txt
+-   Y response (continuous): Densidade de aves (aves/minuto), calculada como a razão entre o número total de aves observadas e o tempo de observação. 
+-   X1 explanatory (binary):  Estado da maré, com duas categorias (Maré alta e Maré baixa) 
+-   X2 explanatory (categorical): Espécies observadas, correspondendo às 11 espécies de aves aquáticas identificadas durante o estudo (guincho, borelho, perna-vermelha, maçarico, flamingo, garça, alfaiate, pernilongo, corvo-marinho, colhereiro e pato) 
+-   X3 Explanatory (continuous):  Incidência solar (Sol), registada durante as sessões de amostragem 
+
+# Methods (3/20)
+
+O estudo foi realizado no Passadiço Ribeirinho do Estuário do Tejo (concelhos de Loures e Lisboa), recorrendo à identificação e contagem direta de aves. Para garantir a aleatoriedade  e reduzir o enviesamento da seleção, os pontos de observação foram definidos através da  distância desde um ponto de partida (em metros) até um outro ponto,fazendo assim 3400m, após esta delimitação e com recurso a um gerador de pontos aleatórios, foram selecionados 20 pontos de amostragem.
+
+Cada sessão seguiu um protocolo padronizado a fim de minimizar fatores de confusão. Em cada ponto selecionado, realizou-se um período fixo de observação de 5 minutos, permitindo calcular de forma comparável a densidade de aves observadas. Para além das espécies identificadas e do respetivo número de indivíduos, foram também registadas outras variáveis como: dia, hora, temperatura (°C), incidência solar (°), estado da maré e distância ao ponto de partida (m)
+
+Com o objetivo de assegurar replicação e equilíbrio entre as condições estudadas, foram conduzidas seis sessões de amostragem distribuídas igualmente pelos ciclos de marés: três sessões em maré alta e três em maré baixa. No total, o procedimento resultou em 120 registos individuais e na contabilização de 3417 aves.
+
+## Read the data in (1/20)
+
+```{r}
+library(readxl)
+
+Dados <- read_excel("EN_2026_GroupAM.xlsx")
+Dados$Mare <- as.factor(Dados$Mare)
+```
+
+# Exploratory Data Analysis (4/20)
+
+```{r}
+# 2. Número de aves ao longo do percurso
+par(mar = c(5, 4, 4, 2))
+plot(Dados$Distancia, Dados$Total_Aves, pch = 19, col = "blue",
+     xlab = "Distância (m)", ylab = "Número de aves", main = "Número de aves ao longo do percurso")
+```
+
+```{r}
+# 3. Evolução da densidade ao longo das sessões (pontos coloridos por maré)
+dens_sessao <- tapply(Dados$Densidade, Dados$Sessao, mean)
+mare_sessao <- tapply(as.character(Dados$Mare), Dados$Sessao, unique)
+cores_sessao <- ifelse(mare_sessao == "alta", "blue", "darkorange")
+
+plot(as.numeric(names(dens_sessao)), dens_sessao, type = "l", col = "gray", lwd = 1.5,
+     xlab = "Sessão", ylab = "Densidade média (aves/min)",
+     main = "Evolução da densidade ao longo das sessões")
+points(as.numeric(names(dens_sessao)), dens_sessao, pch = 19, col = cores_sessao, cex = 1.4)
+legend("topleft", legend = c("alta", "baixa"), col = c("blue", "darkorange"), pch = 19, title = "Estado da maré")
+```
+
+```{r}
+# 4. Densidade em função da maré
+med_mare <- tapply(Dados$Densidade, Dados$Mare, mean)
+barplot(med_mare, col = c("skyblue", "salmon"), ylim = c(0, 8.5),
+        xlab = "Maré", ylab = "Densidade média (aves/min)", main = "Densidade em função da maré")
+legend("topleft", legend = names(med_mare), fill = c("skyblue", "salmon"), title = "Estado da maré")
+```
+
+```{r}
+# 5. Densidade em função da incidência solar (apenas os 6 pontos das sessões)
+sol_sessao <- tapply(Dados$Sol, Dados$Sessao, mean)
+plot(sol_sessao, dens_sessao, pch = 19, col = "blue", cex = 1.3, xlim = c(-10, 35),
+     xlab = "Incidência solar", ylab = "Densidade média (aves/min)",
+     main = "Densidade em função da incidência solar")
+abline(lm(dens_sessao ~ sol_sessao), col = "red", lwd = 2)
+```
+
+```{r}
+cols <- c("guincho", "borelho", "perna.vermelha", "maçarico", "flamingo",
+          "garça", "alfaiate", "pernilongo", "corvo.marinho", "colhereiro", "pato")
+nomes <- c("Guincho", "Borrelho", "Perna-vermelha", "Maçarico", "Flamingo",
+           "Garça", "Alfaiate", "Pernilongo", "Corvo-marinho", "Colhereiro", "Pato")
+
+# Garante que Tempo e Mare são numéricos/fator alinhados com Dados
+tempo <- as.numeric(Dados$Tempo)
+mare  <- factor(Dados$Mare)
+
+# Calcula densidade média (aves/min) por maré para cada espécie existente
+dens <- sapply(cols, function(c) {
+  if (!c %in% names(Dados)) stop(paste("Coluna em falta:", c))
+  sp <- as.numeric(Dados[[c]])
+  tapply(sp / tempo, mare, mean, na.rm = TRUE)
+})
+
+# Garante ordem consistente das linhas (alta / baixa) se existirem ambos os níveis
+ord <- order(colSums(dens, na.rm = TRUE))
+
+par(mar = c(5, 11, 4, 2))
+barplot(dens[, ord], beside = TRUE, horiz = TRUE, names.arg = nomes[ord],
+        col = c("skyblue", "salmon"), las = 1, font.axis = 2,
+        xlim = c(0, max(dens, na.rm = TRUE) * 1.15),
+        xlab = "Densidade média (aves/minuto)",
+        main = "Densidade por espécie e estado da maré")
+legend("bottomright", c("alta", "baixa"), fill = c("skyblue", "salmon"), title = "Maré")
+```
+
+Optámos por um Modelo Linear Generalizado (GLM) com distribuição Gamma e ligação log, porque a densidade de aves (aves/minuto) é contínua, positiva e assimétrica. Esta abordagem ajusta-se melhor aos dados e permite uma interpretação dos efeitos das variáveis explicativas.
+
+```{r}
+# Garantir tipos corretos (evita erros de texto/vírgulas)
+Dados$Sessao <- as.numeric(trimws(as.character(Dados$Sessao)))
+Dados$Densidade <- as.numeric(gsub(",", ".", trimws(as.character(Dados$Densidade))))
+Dados$Sol <- as.numeric(gsub(",", ".", trimws(as.character(Dados$Sol))))
+Dados$Tempo <- as.numeric(gsub(",", ".", trimws(as.character(Dados$Tempo))))
+Dados$Mare <- factor(trimws(tolower(as.character(Dados$Mare))))
+
+# 2. Agregar por sessão (para testar Maré e Sol ao nível da sessão, n = 6)
+sessoes <- aggregate(cbind(Densidade, Sol) ~ Sessao + Mare, data = Dados, FUN = mean, na.rm = TRUE)
+
+# Garantir valores > 0 para a família Gamma
+sessoes$Densidade <- pmax(sessoes$Densidade, 1e-4)
+sessoes <- sessoes[order(sessoes$Sessao), ]
+```
+
+```{r}
+# 3. GLM Gamma (log link): Densidade média por sessão em função da maré
+glm_sessao_mare <- glm(Densidade ~ Mare,
+                       family = Gamma(link = "log"),
+                       data = sessoes)
+summary(glm_sessao_mare)
+```
+
+```{r}
+# 4. GLM Gamma (log link): Densidade média por sessão em função da incidência solar
+glm_sessao_sol <- glm(Densidade ~ Sol,
+                      family = Gamma(link = "log"),
+                      data = sessoes)
+summary(glm_sessao_sol)
+```
+
+```{r}
+# 1. Definir as 11 colunas das espécies
+cols <- c("guincho", "borelho", "perna.vermelha", "maçarico", "flamingo",
+          "garça", "alfaiate", "pernilongo", "corvo.marinho", "colhereiro", "pato")
+
+# 2. Calcular a densidade de cada espécie (aves/min) em cada ponto
+dens_sp <- Dados[cols] / Dados$Tempo
+names(dens_sp) <- make.names(cols) # Remove hífens/acentos que dão erro nas fórmulas
+
+# 3. Densidade total em cada ponto (garantindo valores > 0 para a Gamma)
+y <- pmax(rowSums(dens_sp, na.rm = TRUE), 1e-4)
+
+# 4. Ajustar o GLM Gamma (log link)
+glm_especies <- glm(y ~ ., family = Gamma(link = "log"), data = dens_sp)
+summary(glm_especies)
+```
+
+Verificou-se a significância do estado da maré para cada espécie individualmente, com o intuito de perceber se, apesar de não haver significância para as espécies no geral, haveria mudanças intraespecíficas. Através do teste de Wilcoxon verificou-se que **maçarico** (p = 0.004272), **alfaiate** (p = 5.06×10⁻⁵), **colhereiro** (p = 0.04371) e **garça** (p = 0.002888) mostram significância, sendo que todas as espécies exceto a **garça** têm preferência pela maré baixa, tendo esta última preferência pela maré alta.
+
+```{r}
+#teste indivídual para a combinação de fatores Maré e Espécies
+df <- read_excel("EN_2026_GroupAM.xlsx")
+df$Mare <- factor(df$Mare, levels = c("alta", "baixa"))
+
+especies <- c("alfaiate", "garça", "maçarico", "colhereiro", "guincho", "flamingo", "pernilongo", "pato", "borelho", "corvo.marinho", "perna.vermelha")
+
+testes <- lapply(especies, function(sp) {
+  cat("\n---", sp, "---\n")
+  wt <- wilcox.test(df[[sp]] ~ df$Mare, exact = FALSE)
+  print(wt)
+  print(tapply(df[[sp]], df$Mare, mean, na.rm = TRUE))
+  wt
+})
+names(testes) <- especies
+```
+
+# Discussion (4/20)
+
+A análise dos 120 registos (3417 aves de 11 espécies) no Passadiço Ribeirinho do Estuário do Tejo evidencia que a densidade de aves apresenta uma distribuição espacial heterogênea, com picos superiores a 200 indivíduos por registo entre os 950 e os 1900 metros, refletindo o comportamento diferencial das aves deslocando-se para zonas favoráveis 
+
+Relativamente ao estado da maré, observou-se uma densidade média superior na maré baixa (\~6,9 aves/min) face à maré alta (\~4,5 aves/min), em linha com o esperado: a exposição dos lodaçais na baixa-mar facilita o acesso a invertebrados que servem de alimento. Contudo, no modelo GLM o efeito não foi estatisticamente significativo (Estimate = 0,4336; p = 0,288). Esta ausência de significância resulta provavelmente do reduzido número de sessões (n = 6) e da elevada variabilidade entre ocasiões de campo, com a sessão 3 (maré baixa) a registar o valor mínimo (\~2,7 aves/min) e a sessão 6 (maré baixa) o máximo (\~11 aves/min). Esta falta de significância estatística não corresponde ao encontrado na literatura, em relação ao efeito das marés nas aves de estuário [@Ramli2011].
+
+A incidência solar mostrou uma tendência negativa (Estimate = −0,01905), sugerindo menor atividade sob maior exposição solar, mas também sem significância estatística (p = 0,136), possivelmente mascarada pelo baixo poder amostral e pela predominância do ritmo das marés. 
+
+Na composição específica, o **guincho** dominou claramente ambas as marés, com efeito altamente significativo no modelo GLM (p \< 2×10⁻¹⁶), seguido do **flamingo** (p = 7,33×10⁻⁷) e do **perna-vermelha** (p = 0,00022). Espécies menos abundantes tiveram contributos residuais ou marginais (ex.: maçarico, p = 0,089; garça, p = 0,096), confirmando que espécies mais abundantes impulsionam os padrões globais, assim atenuando sinais de espécies menos frequentes. 
+
+Através do teste de Wilcoxon verificou-se que certas espécies mostraram preferência por um dos estados da maré, apesar de não se notar esta preferência para o geral das espécies.
+
+## Answering the question (1/20)
+
+Os dados recolhidos permitiram responder parcialmente à pergunta ecológica inicial sobre a influência do ciclo de marés na densidade de aves no Estuário do Tejo. Embora a tendência observada confirme a expectativa biológica de maior densidade durante a maré baixa (6,9 vs. 4,5 aves/min), não foi possível rejeitar a hipótese nula estatisticamente (p = 0,288). Do mesmo modo, a tendência negativa da incidência solar não atingiu significância (p = 0,136). Em contraste, a hipótese relativa à composição da comunidade foi confirmada, demonstrando que o guincho, o flamingo e o perna-vermelha determinam significativamente a densidade total. 
+
+Estes resultados alinham-se parcialmente com a literatura para ecossistemas estuarinos, que aponta o ciclo de marés como o principal motor da disponibilidade de alimento e da distribuição das aves [@Burger1977]. A ausência de significância estatística para as variáveis ambientais não contraria necessariamente essa dinâmica ecológica, refletindo sobretudo o reduzido poder estatístico associado à agregação dos dados em apenas seis sessões de amostragem. 
+
+## If repeating the work (1/20)
+
+Caso este trabalho fosse repetido, algumas melhorias metodológicas permitiriam ultrapassar as limitações identificadas e aumentar a robustez dos resultados. Em primeiro lugar, seria fundamental realizar mais sessões de amostragem em diferentes dias e aumentar. O reduzido número de sessões (n = 6) limitou a fiabilidade dos testes estatísticos e reduziu a capacidade de serem detetadas diferenças significativas no efeito da maré e da incidência solar. Em segundo lugar, importaria definir uma área ou raio fixo de observação em cada ponto, recorrendo a instrumentos especializados, de modo a padronizar a área efetivamente amostrada e evitar erros de deteção à distância. 
+
+A padronização dos horários de observação entre diferentes  sessões, ou, abrangeruma maior diversidade de horários para incluir essa variação no modelo. Por outro lado, como uma única espécie (o guincho) representou mais de metade das amostras, futuras análises poderiam avaliar separadamente o comportamento das espécies dominantes e das menos abundantes, evitando que uma espécie mascare os padrões do resto da comunidade. Adicionalmente, uma identificação e caracterização mais aprofundada das espécies enriqueceria a interpretação ecológica 
+
+Com base nestas melhorias, surgem novas questões para trabalhos futuros: (1) como varia o efeito da maré em grupos funcionais distintos quando o guincho é excluído da análise?; e (2) de que forma o horário do dia e a atividade comportamental das aves interagem com o ciclo das marés no Estuário do Tejo? 
+
+# Data collection
+
+![Fig1 - Porção do local de observação](WhatsApp Image 2026-12-20 at 18.21.05.jpeg)
+
+![Fig2 - percurso de amostragem](WhatsApp Image 2026-12-20 at 18.25.34.jpeg)
+
+![Fig3 - Aves em maré baixa](WhatsApp Image 2026-12-20 at 17.56.31.jpeg)
+
+![Fig4 - Garça-branca](WhatsApp Image 2026-12-20 at 17.56.03.jpeg){width="2040"}
+
+![Fig5 - Corvo-marinho](WhatsApp Image 2026-12-20 at 18.19.27.jpeg)
+
+![Fig6 - Efeito da alteração de incidência solar](WhatsApp Image 2026-12-09 at 18.50.39 (1).jpeg)
+
+# References
